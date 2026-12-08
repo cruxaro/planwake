@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.56 system-ui, sans-serif;
+  background: #fbfaf7;
+  color: #202521;
+  --line: #d7dbd7;
+  --link: #234e74;
+  --muted: #505b54;
+  --panel: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(68rem, 100% - 2rem); margin: 2rem auto 4rem; }
+header { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+h1, h2, h3, p { margin: 0 0 .65rem; }
+h1 { font-size: 1.65rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+section { margin-top: 1.5rem; min-width: 0; }
+a { color: var(--link); text-underline-offset: .14em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: .18em; }
+:target { outline: 2px solid var(--link); outline-offset: 2px; }
+summary { cursor: pointer; }
+details { margin-top: .65rem; }
+code, .metric, pre { font: .9rem/1.5 ui-monospace, monospace; }
+code, td, dd { overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.issue { color: #812e23; }
+.pass { color: #235438; }
+.links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.summary { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding: .85rem 0; }
+.summary span { max-width: 100%; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #eeefeb; }
+.table-wrap { overflow-x: auto; }
+.plans, .sql-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.plan { padding: 0; margin: 0; list-style: none; }
+.node {
+  margin: 0 0 .35rem min(calc(var(--depth) * .65rem), 2.7rem);
+  padding: .5rem .65rem; background: var(--panel); border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.node.changed { border-left: 3px solid var(--link); }
+.node p { margin-bottom: .2rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eeefeb; padding: .7rem; }
+dl { display: grid; grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr); margin: .5rem 0; }
+dt, dd { padding: .25rem 0; border-bottom: 1px solid var(--line); margin: 0; }
+@media (max-width: 44rem) {
+  main { margin-top: 1rem; }
+  .plans, .sql-grid { grid-template-columns: minmax(0, 1fr); }
+  th, td { padding: .3rem; }
+}
