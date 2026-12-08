@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_USER: planwake_setup
+      POSTGRES_PASSWORD: planwake-local-setup
+      POSTGRES_DB: planwake_lab
+      POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+    ports:
+      - "127.0.0.1:${PLANWAKE_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "planwake_setup", "-d", "planwake_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

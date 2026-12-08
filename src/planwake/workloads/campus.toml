@@ -1,0 +1,12 @@
+version = 1
+name = "Campus equipment checkout"
+seed = 314
+
+[[cases]]
+name = "target-loans"
+description = "Check loans for one checkout account against the same fixture."
+baseline_variant = "standard"
+candidate_variant = "standard"
+baseline_sql = "sql/target-loans.sql"
+candidate_sql = "sql/target-loans.sql"
+params = [17]
