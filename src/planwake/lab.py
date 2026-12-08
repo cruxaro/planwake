@@ -32,6 +32,15 @@ SESSION_SETTINGS = (
     "random_page_cost",
     "effective_cache_size",
     "statement_timeout",
+    "default_statistics_target",
+    "enable_seqscan",
+    "enable_indexscan",
+    "enable_bitmapscan",
+    "enable_hashjoin",
+    "enable_nestloop",
+    "enable_mergejoin",
+    "seq_page_cost",
+    "plan_cache_mode",
 )
 
 
@@ -62,7 +71,8 @@ def config_from_env(path: Path, *, setup: bool = False) -> LabConfig:
     values: dict[str, str] = {}
     if path.exists():
         try:
-            contents = path.read_text(encoding="utf-8")
+            with path.open(encoding="utf-8") as stream:
+                contents = stream.read(4097)
         except (OSError, UnicodeError) as exc:
             raise PlanwakeError("cannot read the fixture environment file") from exc
         if len(contents) > 4096:
@@ -205,7 +215,8 @@ def seed_fixture(config: LabConfig, database: str, seed: int, variant: str, *, r
             current is None
             and connection.execute(
                 "SELECT 1 FROM pg_namespace "
-                "WHERE nspname NOT LIKE 'pg_%' AND nspname NOT IN ('public', 'information_schema')"
+                "WHERE left(nspname, 3) <> 'pg_' "
+                "AND nspname NOT IN ('public', 'information_schema')"
             ).fetchone()
         ):
             raise PlanwakeError("the unmarked database contains a non-default schema")
@@ -280,6 +291,11 @@ def query_session(
     config: LabConfig, database: str, seed: int, variant: str, *, timeout_ms: int = 5000
 ):
     with connect_lab(config, database) as connection:
+        # Take the session lock before PostgreSQL fixes the repeatable-read snapshot.
+        connection.autocommit = True
+        connection.execute("SET lock_timeout = '2000ms'")
+        connection.execute("SELECT pg_advisory_lock_shared(%s)", (FIXTURE_LOCK,))
+        connection.autocommit = False
         connection.read_only = True
         connection.isolation_level = IsolationLevel.REPEATABLE_READ
         connection.execute("SELECT set_config('statement_timeout', %s, true)", (str(timeout_ms),))
@@ -290,12 +306,11 @@ def query_session(
             " SET LOCAL work_mem = '4MB'; SET LOCAL random_page_cost = 4;"
             " SET LOCAL effective_cache_size = '256MB'"
         )
-        connection.execute("SELECT pg_advisory_xact_lock_shared(%s)", (FIXTURE_LOCK,))
         credentials = connection.execute("""
             SELECT current_database(), session_user, current_setting('transaction_read_only'),
                    rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls,
-                   EXISTS (SELECT 1 FROM pg_auth_members WHERE member = oid)
-            FROM pg_roles WHERE rolname = session_user
+                   EXISTS (SELECT 1 FROM pg_auth_members WHERE member = reader.oid)
+            FROM pg_roles AS reader WHERE reader.rolname = session_user
         """).fetchone()
         if credentials != (database, READER_ROLE, "on", False, False, False, False, False, False):
             raise PlanwakeError("unexpected fixture database, query role or access")

@@ -53,3 +53,6 @@ below 20 complete pairs. Add `--enforce-performance` to make timing part of the 
 | 0 | Matching results and no enforced failure |
 | 1 | Changed results or an enforced performance regression |
 | 2 | Invalid or failed execution, or an inconclusive enforced timing decision |
+
+See the [experiment method](docs/method.md) for the result contract and timing
+policy, and the [release notes](docs/release.md) for the observed demo run.

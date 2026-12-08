@@ -77,3 +77,21 @@ def test_timeout_rollback_and_fixture_role(campus: Workload, lab_config: LabConf
         query_session(lab_config, FIXTURE_A, campus.seed + 1, "standard"),
     ):
         pytest.fail("unexpected fixture accepted")
+
+
+@pytest.mark.postgres
+def test_query_session_rejects_new_role_membership(campus: Workload, lab_config: LabConfig) -> None:
+    from planwake.lab import LAB_DB, connect_lab
+
+    setup_case(lab_config, campus.seed, campus.case("target-loans"))
+    with connect_lab(lab_config, LAB_DB, admin=True) as connection:
+        connection.autocommit = True
+        connection.execute("GRANT pg_read_all_data TO planwake_reader")
+        try:
+            with (
+                pytest.raises(PlanwakeError, match="unexpected fixture database"),
+                query_session(lab_config, FIXTURE_A, campus.seed, "standard"),
+            ):
+                pytest.fail("a reader with extra privileges was accepted")
+        finally:
+            connection.execute("REVOKE pg_read_all_data FROM planwake_reader")
