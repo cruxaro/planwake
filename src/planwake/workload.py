@@ -116,8 +116,14 @@ def required_text(record: dict, key: str) -> str:
 
 def parse_case(root: Path, record: dict) -> tuple[Case, list[str]]:
     keys = {
-        "name", "description", "baseline_variant", "candidate_variant",
-        "baseline_sql", "candidate_sql", "params", "negative",
+        "name",
+        "description",
+        "baseline_variant",
+        "candidate_variant",
+        "baseline_sql",
+        "candidate_sql",
+        "params",
+        "negative",
     }
     if not isinstance(record, dict) or record.keys() - keys:
         raise PlanwakeError("invalid workload case fields")
@@ -146,8 +152,14 @@ def parse_case(root: Path, record: dict) -> tuple[Case, list[str]]:
     if baseline != candidate and sql_a != sql_b:
         raise PlanwakeError("a case may change either the fixture variant or SQL")
     case = Case(
-        name, required_text(record, "description"), baseline, candidate,
-        sql_a, sql_b, tuple(params), negative,
+        name,
+        required_text(record, "description"),
+        baseline,
+        candidate,
+        sql_a,
+        sql_b,
+        tuple(params),
+        negative,
     )
     return case, [raw_a, raw_b]
 
