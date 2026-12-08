@@ -10,3 +10,22 @@ candidate_variant = "standard"
 baseline_sql = "sql/target-loans.sql"
 candidate_sql = "sql/target-loans.sql"
 params = [17]
+
+[[cases]]
+name = "duplicate-return"
+description = "An event join repeats the same loan when there are two return events."
+baseline_variant = "standard"
+candidate_variant = "standard"
+baseline_sql = "sql/returned-once.sql"
+candidate_sql = "sql/returned-join.sql"
+params = [17]
+negative = true
+
+[[cases]]
+name = "index-removal"
+description = "Remove the account index and leave query text and result rows unchanged."
+baseline_variant = "standard"
+candidate_variant = "unindexed"
+baseline_sql = "sql/target-loans.sql"
+candidate_sql = "sql/target-loans.sql"
+params = [17]
