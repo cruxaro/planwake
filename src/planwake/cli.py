@@ -77,14 +77,18 @@ def demo(args: argparse.Namespace, workload: Workload, options: BenchmarkOptions
         rows.append(
             {
                 "case": case.name,
-                "correctness": LABELS[run.correctness.status] if run.correctness else "Unavailable",
+                "description": case.description,
+                "correctness": (
+                    LABELS[run.correctness.status] if run.correctness else "Unavailable"
+                ),
                 "timing": LABELS[run.timing.status] if run.timing else "Unavailable",
+                "error": LABELS[run.error_status] if run.error_status else None,
                 "plan": (
                     "Unavailable"
                     if run.plans is None
-                    else "Changed"
+                    else "Plan changed"
                     if run.plans.changed
-                    else "Same shape"
+                    else "Same plan shape"
                 ),
             }
         )

@@ -1,38 +1,21 @@
-# v0.1.0 release candidate
+# Planwake v0.1.0
 
-Planwake compares ten campus checkout queries against controlled PostgreSQL
-18.7 fixtures. The demo contains a no-change control, an index removal and a
-query that duplicates rows.
+The release demo ran on an Apple M2 Mac with macOS 27.2.1 and the
+Linux ARM64 PostgreSQL 18.7 image in Docker Desktop. It used fixture seed
+314, five warmups per side, and 20 complete alternating pairs per case.
+The values below are the baseline and candidate medians for that run.
 
-## Observed release demo
+| Case | Baseline | Candidate | Rows (baseline / candidate) | Result | Compare exit |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Target loans | 0.408 ms | 0.416 ms | 96 / 96 | Match, same plan shape | 0 |
+| Index removal | 0.670 ms | 14.723 ms | 96 / 96 | Match, changed plan | 0 |
+| Duplicate return | 0.443 ms | 0.445 ms | 14 / 19 | Five row values gained a copy | 1 |
 
-Native PostgreSQL 18.7 on Linux x86_64, seed 314, with 5 warmups per side
-and 20 alternating pairs. Times are per-side medians for this run.
+Index removal changed a bitmap heap scan with a bitmap index scan child into
+a sequential scan. The candidate was slower in all 20 pairs. The median paired
+increase was 14.098 ms and the median paired ratio was 22.13×.
+Timing gates were off. Measurements describe this machine and run.
 
-| Case | Baseline | Candidate | Rows | Outcome |
-| --- | ---: | ---: | --- | --- |
-| No change | 0.174 ms | 0.178 ms | 96 / 96 | Matching results, same plan, below threshold |
-| Index removal | 0.344 ms | 17.435 ms | 96 / 96 | Matching results, changed plan, regression |
-| Duplicate return | 0.408 ms | 0.346 ms | 14 / 19 | Five row values gained a copy, correctness failure |
-
-Index removal switched from a bitmap heap scan with a bitmap index scan child
-to a sequential scan. Its candidate was slower in all 20 pairs. The duplicate
-case returned the same distinct row values, with different counts.
-
-## Verification
-
-The 31-test suite ran against the disposable native PostgreSQL lab and covered
-all ten queries. A clean environment installed the wheel and ran a live
-comparison from outside the checkout. Chromium checked the standalone demo
-at desktop width and 390 px. Docker Compose configuration and the GitHub
-Actions workflow passed their validators. Runtime database verification used
-the native PostgreSQL patch. Compose engine execution and hosted CI remain
-unverified in this environment.
-
-## Rehearse the demo
-
-1. Open the demo index and select the no-change control.
-2. Open index removal. Compare the median and scan operators, then show that
-   both sides returned 96 matching rows.
-3. Open duplicate return. Show the difference between 14 and 19 rows and the
-   five extra copies in the result table.
+The release demo archive contains the three standalone reports and their JSON
+records, with every measured sample in execution order. Extract the archive
+and open `index.html`.

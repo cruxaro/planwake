@@ -84,6 +84,8 @@ def validated_sql(source: str, parameter_count: int) -> str:
 
 def read_bounded(path: Path) -> str:
     try:
+        if not path.is_file():
+            raise PlanwakeError(f"{path.name} must be a regular file")
         with path.open("rb") as source:
             payload = source.read(MAX_INPUT_BYTES + 1)
         if len(payload) > MAX_INPUT_BYTES:

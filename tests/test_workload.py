@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -44,6 +47,27 @@ def test_check_rejects_invalid_manifest(tmp_path: Path, capsys: pytest.CaptureFi
     path.write_text("version=\n")
     assert main(["check", "--workload", str(path)]) == 2
     assert "invalid workload TOML" in capsys.readouterr().err
+
+
+def test_check_rejects_named_pipe_manifest_without_waiting(tmp_path: Path) -> None:
+    path = tmp_path / "workload.toml"
+    os.mkfifo(path)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from planwake.cli import main; raise SystemExit(main())",
+            "check",
+            "--workload",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
+    )
+    assert result.returncode == 2
+    assert "must be a regular file" in result.stderr
 
 
 def test_sql_path_escape_and_symlink(tmp_path: Path) -> None:

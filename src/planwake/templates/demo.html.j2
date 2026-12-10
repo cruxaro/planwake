@@ -1,20 +1,22 @@
 {% extends "base.html.j2" %}
 {% block title %}Campus checkout demo | Planwake{% endblock %}
 {% block content %}
-<header>
-  <p class="muted">Planwake</p>
+<header class="intro">
   <h1>Campus checkout demo</h1>
-  <p>Three comparisons on the same seeded lab.</p>
+  <p>Compare an unchanged query, a removed index and a join that returns extra copies of rows.</p>
 </header>
-<section aria-label="Demo reports" class="table-wrap">
-<table>
-  <thead><tr><th scope="col">Case</th><th scope="col">Results</th><th scope="col">Timing</th><th scope="col">Plan</th></tr></thead>
-  <tbody>
-    {% for row in rows %}
-    <tr><td><a href="{{ row.case }}/report.html">{{ row.case }}</a></td>
-      <td>{{ row.correctness }}</td><td>{{ row.timing }}</td><td>{{ row.plan }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-</section>
+<ul class="demo-list" aria-label="Demo reports">
+  {% for row in rows %}
+  <li class="panel demo-item">
+    <h2><a href="{{ row.case }}/report.html">{{ row.case | replace("-", " ") | capitalize }}</a></h2>
+    <p>{{ row.description }}</p>
+    {% if row.error %}<p class="issue">{{ row.error }}</p>{% endif %}
+    <dl class="outcomes">
+      <div><dt>Results</dt><dd class="{{ 'pass' if row.correctness == 'Results match' else 'issue' }}">{{ row.correctness }}</dd></div>
+      <div><dt>Timing</dt><dd{% if row.timing == 'Regression detected' %} class="issue"{% endif %}>{{ row.timing }}</dd></div>
+      <div><dt>Execution plan</dt><dd{% if row.plan == 'Plan changed' %} class="accent"{% endif %}>{{ row.plan }}</dd></div>
+    </dl>
+  </li>
+  {% endfor %}
+</ul>
 {% endblock %}

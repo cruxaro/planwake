@@ -3,11 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from planwake.benchmark import BenchmarkOptions
+from planwake.benchmark import BenchmarkOptions, Sample
 from planwake.cli import main
 from planwake.experiment import Comparison
 from planwake.lab import LabConfig, setup_case
 from planwake.report import write_report
+from planwake.results import ResultCheck
 from planwake.workload import Workload
 
 
@@ -25,6 +26,25 @@ def test_static_render_is_stable_and_escapes_labels(campus: Workload, tmp_path: 
     write_report(run, tmp_path, enforce_performance=False)
     assert (tmp_path / "report.html").read_bytes() == before
     assert json.loads((tmp_path / "comparison.json").read_text())["exit_code"] == 2
+
+
+def test_failed_timing_preserves_result_mismatch_and_partial_sample(
+    campus: Workload, tmp_path: Path
+) -> None:
+    run = Comparison(campus, campus.case("duplicate-return"), BenchmarkOptions(), "test")
+    run.correctness = ResultCheck("row-mismatch", (), (), 14, 19, 5, ())
+    run.samples = [Sample(1, "baseline", 1_234_567)]
+    run.error = "collecting timings: PostgreSQL operation failed (57014)"
+    run.error_status = "operational-failure"
+
+    write_report(run, tmp_path, enforce_performance=False)
+
+    report = json.loads((tmp_path / "comparison.json").read_text())
+    assert report["exit_code"] == 2
+    assert report["correctness"]["status"] == "row-mismatch"
+    assert report["samples"] == [{"pair": 1, "side": "baseline", "elapsed_ns": 1_234_567}]
+    html = (tmp_path / "report.html").read_text()
+    assert "Execution failed" in html and "1234567" in html
 
 
 @pytest.mark.postgres

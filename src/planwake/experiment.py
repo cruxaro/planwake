@@ -42,9 +42,11 @@ class Comparison:
     error_status: str | None = None
 
     def exit_code(self, *, enforce_performance: bool) -> int:
+        if self.error:
+            return 2
         if self.correctness and self.correctness.status != "equal":
             return 1
-        if self.error or self.correctness is None or self.timing is None:
+        if self.correctness is None or self.timing is None:
             return 2
         if enforce_performance:
             if self.timing.status == "regression":
