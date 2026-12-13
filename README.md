@@ -9,7 +9,8 @@ report with JSON evidence.
 
 ## Run the demo
 
-From the repository root, with Docker running and uv installed:
+For a container-free setup, follow the [native PostgreSQL walkthrough](docs/native-demo.md).
+For the Compose setup, run these commands from the repository root.
 
 ```sh
 uv sync --locked
