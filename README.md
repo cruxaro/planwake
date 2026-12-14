@@ -1,6 +1,6 @@
 # Planwake
 
-PostgreSQL query regression workbench.
+PostgreSQL query regression workbench. This repository preserves the development history. [Planwake Public](https://github.com/cruxaro/planwake-public) is the version featured in the portfolio.
 
 Planwake runs baseline and candidate queries against a disposable PostgreSQL
 fixture. It compares projected columns and exact row counts, including
@@ -8,6 +8,8 @@ duplicates, then records paired timings and execution plans in a static HTML
 report with JSON evidence.
 
 ## Run the demo
+
+Clone the development source with `git clone https://github.com/cruxaro/planwake.git` and run the demo from the checkout.
 
 For a container-free setup, follow the [native PostgreSQL walkthrough](docs/native-demo.md).
 For the Compose setup, run these commands from the repository root.
